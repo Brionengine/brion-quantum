@@ -16,7 +16,7 @@ Or from a checkout:
 pip install -e .
 ```
 
-Console entry points: `brian` and `brion` (same CLI).
+Console entry points: **`brion`** and **`brian`** (same CLI). Compatibility with the older local harness name `cli-anything-brion` is unchanged in the website repo.
 
 ## Configure
 
@@ -27,20 +27,26 @@ export BRION_API_BASE=https://brionquantum.com/api/v1
 export BRION_QVM_URL=http://127.0.0.1:8787
 ```
 
-Create an API key at [brionquantum.com](https://brionquantum.com) (dashboard).
+Create an API key at [brionquantum.com](https://brionquantum.com).
 
 ## CLI
 
+Primary groups:
+
 ```bash
-brian status                 # cloud system health
-brian engine                # Brian reasoning engine probe (public)
-brian resources             # live backends Brian can reach (public)
-brian ask "Run a Bell pair" # talk to Brian (needs API key)
-brian run --pattern ghz --qubits 2 --shots 128
-brian local status          # local Quantum VM on this machine
-brian local health
-brian version
+brion --help                 # lists quantum | brian | api | doctor
+brion doctor                 # package + local QVM (+ optional API) probe
+brion quantum run ghz -n 2 --shots 128
+brion quantum health
+brion brian engine
+brion brian resources
+brion brian ask "Run a Bell pair"
+brion api status
+brion api processors
+brion api circuit --pattern ghz --qubits 2 --shots 128
 ```
+
+Flat aliases still work (`brion status`, `brion engine`, `brion local health`, …).
 
 ## Python
 
@@ -56,14 +62,19 @@ print(result["counts"])
 
 ## Local Quantum VM
 
-If [Quantum Laptop](https://github.com/Brionengine/Quantum-Laptop) / `qvm.py serve` is running:
+If [Quantum Laptop](https://github.com/Brionengine/Quantum-Laptop) / `qvm.py serve` is on the Brian startup stack:
 
 ```bash
-brian local status
-brian local health
+brion doctor
+brion quantum health
+brion quantum run bell --shots 1024
 ```
 
-Simulator results are labeled as classical simulation. Real QPU jobs only happen through the cloud API or an explicit hardware path — never silently.
+Simulator results are labeled as **classical simulation** (`is_simulator` / stderr banner). Real QPU jobs only happen through the cloud API or an explicit hardware path — never silently. The CLI never defaults to `--real` hardware spend.
+
+## Startup
+
+Brian Boot Latch keeps `qvm.py serve` on `127.0.0.1:8787`. After logon, `brion doctor` is a non-fatal probe so you can verify the package and QVM without taking down the boot stack.
 
 ## License
 
